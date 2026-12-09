@@ -35,3 +35,15 @@ it('clamps JUMP_TO above the total pitch count', () => {
   expect(result.isPlaying).toBe(false);
   expect(result.revealedCount).toBe(10);
 });
+
+it('clamps JUMP_TO below zero', () => {
+  // Arrange - start at pitch 4
+  const state = { revealedCount: 4, isPlaying: true };
+
+  // Act - try to jump to pitch number -1
+  const result = replayReducer(state, { type: 'JUMP_TO', count: -1 }, 10);
+
+  // Assert - verify playback stops and pitch count min boundary is 0
+  expect(result.isPlaying).toBe(false);
+  expect(result.revealedCount).toBe(0);
+});
