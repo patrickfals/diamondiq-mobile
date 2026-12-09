@@ -47,3 +47,15 @@ it('clamps JUMP_TO below zero', () => {
   expect(result.isPlaying).toBe(false);
   expect(result.revealedCount).toBe(0);
 });
+
+it('does not play when replay is complete', () => {
+  // Arrange - start with a completed replay
+  const state = { revealedCount: 10, isPlaying: false };
+
+  // Act - attempt to play a completed replay
+  const result = replayReducer(state, { type: 'PLAY' }, 10);
+
+  // Assert - verify playback remains stopped at the final pitch
+  expect(result.isPlaying).toBe(false);
+  expect(result.revealedCount).toBe(10);
+});
