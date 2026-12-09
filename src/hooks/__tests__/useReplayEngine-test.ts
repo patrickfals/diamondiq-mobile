@@ -23,3 +23,15 @@ it('does not advance when paused', () => {
   expect(result.isPlaying).toBe(false);
   expect(result.revealedCount).toBe(4);
 });
+
+it('clamps JUMP_TO above the total pitch count', () => {
+  // Arrange - start at pitch 4
+  const state = { revealedCount: 4, isPlaying: true };
+
+  // Act - try to jump to pitch number 11
+  const result = replayReducer(state, { type: 'JUMP_TO', count: 11 }, 10);
+
+  // Assert - verify playback stops and count is capped at 10
+  expect(result.isPlaying).toBe(false);
+  expect(result.revealedCount).toBe(10);
+});
