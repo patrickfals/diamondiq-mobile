@@ -59,3 +59,14 @@ it('does not play when replay is complete', () => {
   expect(result.isPlaying).toBe(false);
   expect(result.revealedCount).toBe(10);
 });
+
+it('returns the same state object when restarting from initial state', () => {
+  // Arrange - start at pitch 0 with playback stopped
+  const state = { revealedCount: 0, isPlaying: false };
+
+  // Act - attempt to restart from the initial state
+  const result = replayReducer(state, { type: 'RESTART' }, 10);
+
+  // Assert - verify the original state object is returned
+  expect(result).toBe(state);
+});
