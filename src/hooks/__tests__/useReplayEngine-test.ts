@@ -112,3 +112,22 @@ it('derives replay values when pitches are partially revealed', () => {
   expect(result.currentStrikes).toBe(1);
   expect(result.progressLabel).toBe('Pitch 2');
 });
+
+it('derives initial replay values before any pitches are revealed', () => {
+  // Arrange
+  const pitch1 = createPitch(1, 1, 0, 'Ball');
+  const pitch2 = createPitch(2, 1, 1, 'Strike');
+  const pitch3 = createPitch(3, 2, 1, 'Ball');
+  const pitch4 = createPitch(4, 2, 2, 'Strike');
+
+  const allPitches: Pitch[] = [pitch1, pitch2, pitch3, pitch4];
+  const revealedCount = 0;
+  // Act
+  const result = deriveReplayValues(allPitches, revealedCount);
+  // Assert
+  expect(result.revealedPitches).toEqual([]);
+  expect(result.isComplete).toBe(false);
+  expect(result.currentBalls).toBe(0);
+  expect(result.currentStrikes).toBe(0);
+  expect(result.progressLabel).toBe('Ready to Replay');
+});
