@@ -1,4 +1,5 @@
-import { replayReducer } from '../useReplayEngine';
+import { replayReducer, deriveReplayValues } from '../useReplayEngine';
+import type { Pitch } from '../../types/atbat';
 
 it('stops playing after the last pitch', () => {
   // Arrange: Start at pitch 9 of 10 with playback active.
@@ -69,4 +70,71 @@ it('returns the same state object when restarting from initial state', () => {
 
   // Assert - verify the original state object is returned
   expect(result).toBe(state);
+});
+
+it('derives replay values when pitches are partially revealed', () => {
+  // Arrange
+  const pitch1: Pitch = {
+    number: 1,
+    type: 'Fastball',
+    result: 'Ball',
+    velocity_mph: 95,
+    plate_x: 1.2,
+    plate_z: 2.5,
+    count_after_pitch: {
+      balls: 1,
+      strikes: 0,
+      outs: 0,
+    },
+  };
+  const pitch2: Pitch = {
+    number: 2,
+    type: 'Fastball',
+    result: 'Strike',
+    velocity_mph: 96,
+    plate_x: 1.0,
+    plate_z: 2.3,
+    count_after_pitch: {
+      balls: 1,
+      strikes: 1,
+      outs: 0,
+    },
+  };
+  const pitch3: Pitch = {
+    number: 3,
+    type: 'Curveball',
+    result: 'Ball',
+    velocity_mph: 89,
+    plate_x: 0.2,
+    plate_z: 4.3,
+    count_after_pitch: {
+      balls: 2,
+      strikes: 1,
+      outs: 0,
+    },
+  };
+  const pitch4: Pitch = {
+    number: 4,
+    type: 'Curveball',
+    result: 'Strike',
+    velocity_mph: 91,
+    plate_x: 1.5,
+    plate_z: 3.3,
+    count_after_pitch: {
+      balls: 2,
+      strikes: 2,
+      outs: 0,
+    },
+  };
+  const allPitches: Pitch[] = [pitch1, pitch2, pitch3, pitch4];
+  const revealedCount = 2;
+  // Act
+  const result = deriveReplayValues(allPitches, revealedCount);
+
+  // Assert
+  expect(result.revealedPitches).toEqual([pitch1, pitch2]);
+  expect(result.isComplete).toBe(false);
+  expect(result.currentBalls).toBe(1);
+  expect(result.currentStrikes).toBe(1);
+  expect(result.progressLabel).toBe('Pitch 2');
 });
