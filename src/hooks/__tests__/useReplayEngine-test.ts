@@ -152,3 +152,19 @@ it('derives replay values when all pitches are revealed', () => {
   expect(result.currentStrikes).toBe(2);
   expect(result.progressLabel).toBe('Pitch 4 of 4');
 });
+
+it('derives safe replay values when no pitches are available', () => {
+  // Arrange
+  const allPitches: Pitch[] = [];
+  const revealedCount = 0;
+
+  // Act
+  const result = deriveReplayValues(allPitches, revealedCount);
+
+  // Assert
+  expect(result.revealedPitches).toEqual([]);
+  expect(result.isComplete).toBe(false);
+  expect(result.currentBalls).toBe(0);
+  expect(result.currentStrikes).toBe(0);
+  expect(result.progressLabel).toBe('Ready to Replay');
+});
